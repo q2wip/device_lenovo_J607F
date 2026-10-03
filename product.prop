@@ -14,3 +14,10 @@ media.stagefright.audio.deep=false
 ro.surface_flinger.supports_background_blur=1
 persist.sys.sf.disable_blurs=1
 ro.sf.blurs_are_expensive=1
+
+# eBPF
+# netbpfload's uncachedKernelVersion() reads this instead of uname().
+# Kernel is 4.19 + linux-4.19.y-st backports (tree tracks 5.10.254);
+# report a conservative 5.10 level so netbpfload loads the matching
+# program variants. Same value as LineageOS FP4 (SM7225/lito, A17).
+ro.bpf.kver_override=5.10.239

@@ -1,0 +1,15 @@
+# Qualcomm's wpa_supplicant is started as root (see the service definition in
+# device/lenovo/J607F/rootdir/etc/init.qcom.rc) and then drops privileges to
+# the 'wifi' user/group itself, in external/wpa_supplicant_8 .../os_unix.c:
+#
+#     prctl(PR_SET_KEEPCAPS, 1, 0, 0, 0);
+#     setgid(gid_wifi);
+#     setuid(uid_wifi);
+#     capset(... CAP_NET_ADMIN | CAP_NET_RAW ...);
+#
+# If setgid()/setuid() are denied, wpa_supplicant stays uid 0 but immediately
+# drops CAP_DAC_OVERRIDE via capset(). It then can no longer create
+# /data/vendor/wifi/wpa/wpa_supplicant.conf (directory is 0770 wifi:wifi and
+# root is "others"), so ISupplicantStaIface.addIface fails with
+# "Conf file does not exist" and WiFi can never be enabled.
+allow hal_wifi_supplicant_default self:capability { setuid setgid };

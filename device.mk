@@ -261,7 +261,6 @@ PRODUCT_PACKAGES += \
 
 # Camera
 PRODUCT_PACKAGES += \
-    android.frameworks.displayservice@1.0 \
     android.hardware.camera.provider@2.4-impl \
     android.hardware.camera.provider@2.4-service_64 \
     libcamera2ndk_vendor \
@@ -316,9 +315,7 @@ PRODUCT_PACKAGES += \
     libcrypto_shim \
     libcrypto_shim.vendor
 
-# Fastbootd
-PRODUCT_PACKAGES += \
-    fastbootd
+# Fastbootd is enabled by default in A17 (vendor/lineage/config/common.mk)
 
 # FM
 PRODUCT_PACKAGES += \
@@ -392,6 +389,13 @@ PRODUCT_PACKAGES += \
     init.target.rc \
     ueventd.qcom.rc
 
+# ION
+# The stock QTI QSEECom/keymaster/gatekeeper blobs (libQSEEComAPI.so et al.)
+# call the legacy ion API and need /dev/ion. A17's libion defaults to the new
+# dma_heap implementation, which makes QSEECom_start_app() fail and keymaster/
+# gatekeeper SIGABRT. Force the legacy implementation (same as FP4).
+$(call soong_config_set_bool,libion,legacy_impl,true)
+
 # IPACM
 PRODUCT_PACKAGES += \
     ipacm \
@@ -406,6 +410,9 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/keylayout/gpio-keys.kl:$(TARGET_COPY_OUT_SYSTEM)/usr/keylayout/gpio-keys.kl
 
 # Keystore
+# Keymaster HIDL libs (AOSP source-built). The stock @4.1 service registers the
+# full interface chain (including @4.0) as long as the device manifest declares
+# @4.1 -- see manifest.xml.
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@4.1.vendor
 

@@ -139,5 +139,11 @@ LOCAL_MODULE_STEM  := ueventd.rc
 LOCAL_MODULE_TAGS  := optional
 LOCAL_MODULE_CLASS := ETC
 LOCAL_SRC_FILES    := etc/ueventd.qcom.rc
-LOCAL_MODULE_PATH  := $(TARGET_OUT_VENDOR)
+# Android 17's /system/etc/ueventd.rc does:
+#     import /vendor/etc/ueventd.rc
+# and no longer parses the legacy /vendor/ueventd.rc path. Install here so the
+# QTI /dev rules (e.g. /dev/qseecom 0660 system drmrpc, /dev/ion 0664 ...)
+# actually load; otherwise those nodes keep default perms and keymaster etc.
+# cannot open them. (FP4 installs this as /vendor/etc/ueventd.rc too.)
+LOCAL_MODULE_PATH  := $(TARGET_OUT_VENDOR_ETC)
 include $(BUILD_PREBUILT)

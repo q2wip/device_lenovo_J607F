@@ -4,9 +4,13 @@
     for hwservicemanager to accept registration; otherwise SIGABRT.
 
     Source: vendor_lenovo_J607Z/proprietary/vendor/etc/vintf/manifest.xml
-    Changes from stock: sepolicy version 33.0 → 202504 (A16), + AIDL audio.core
+    Changes from stock: + AIDL audio.core.
+    A17: target-level 5 → 6 (A17 framework only ships FCM 6/7/8; checkvintf
+    failed with "Cannot find framework matrix at FCM version 5").
+    A17: removed hardcoded <sepolicy><version>202504</version> (assemble_vintf
+    now errors instead of overriding with BOARD_SEPOLICY_VERS).
 -->
-<manifest version="5.0" type="device" target-level="5">
+<manifest version="5.0" type="device" target-level="6">
     <!-- AIDL audio.core@4 removed: A13 vendor audio HAL is HIDL-only,
          A16 AudioFlinger crashes (SIGSEGV onFirstRef+684) trying to use
          the AIDL interface when HIDL @6.0 backend is present. -->
@@ -71,6 +75,9 @@
         </interface>
         <fqname>@1.0::IGatekeeper/default</fqname>
     </hal>
+    <!-- The stock QTI @4.1 keymaster service is the hardware-backed keystore.
+         It registers the whole HIDL interface chain including @4.0 (which
+         keystore2/km_compat enumerates), so declare @4.1 here. -->
     <hal format="hidl">
         <name>android.hardware.keymaster</name>
         <transport>hwbinder</transport>
@@ -79,7 +86,6 @@
             <name>IKeymasterDevice</name>
             <instance>default</instance>
         </interface>
-        <fqname>@4.1::IKeymasterDevice/default</fqname>
     </hal>
     <hal format="hidl">
         <name>android.hardware.media.omx</name>
@@ -458,7 +464,7 @@
         <fqname>@1.0::IdpmQmi/dpmQmiService</fqname>
     </hal>
     <!-- IMS HALs omitted: Wi-Fi tablet without telephony -->
-    <sepolicy>
-        <version>202504</version>
-    </sepolicy>
+    <!-- <sepolicy> version omitted: A17 assemble_vintf injects
+         BOARD_SEPOLICY_VERS and errors if the manifest hardcodes a different
+         value ("Cannot override existing value ..."). -->
 </manifest>

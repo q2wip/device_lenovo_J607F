@@ -60,6 +60,11 @@ TARGET_NO_BOOTLOADER := true
 BOARD_BOOTIMG_HEADER_VERSION:= 2
 BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200,n8 earlycon=msm_geni_serial,0x888000 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 cgroup.memory=nokmem,nosocket loop.max_part=7 androidboot.debuggable=1 androidboot.adb.secure=0 kpti=off rcupdate.rcu_expedited=1 rcu_nocbs=0-7
 BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery
+
+# Debug: disable /dev/kmsg per-fd ratelimiting so NetBpfLoad's full stderr
+# (which init redirects to /dev/kmsg) lands in console-ramoops instead of
+# being collapsed to "N output lines suppressed". Remove for release builds.
+BOARD_KERNEL_CMDLINE += printk.devkmsg=on
 BOARD_KERNEL_IMAGE_NAME := Image
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_KERNEL_SEPARATED_DTBO := true
@@ -243,6 +248,7 @@ VENDOR_SECURITY_PATCH := 2022-02-05
 # SELinux (bringup: permissive + ignore neverallows)
 SELINUX_IGNORE_NEVERALLOWS := true
 
+include device/lineage/sepolicy/libion/sepolicy.mk
 include device/qcom/sepolicy_vndr/SEPolicy.mk
 
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
