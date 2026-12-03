@@ -912,6 +912,11 @@
     	<ctl name="TERT_MI2S_RX Audio Mixer MultiMedia8" value="1" />
     </path>
 
+    <!-- The HAL appends the speaker backend interface to the ULL path name. -->
+    <path name="audio-ull-playback TERT_MI2S_RX">
+        <path name="audio-ull-playback" />
+    </path>
+
     <path name="audio-ull-playback speaker-protected">
         <path name="audio-ull-playback" />
     </path>
